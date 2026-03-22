@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>StockAI — Stock Detail</title>
+<meta name="description" content="Detailed AI analysis for an individual NSE stock."/>
+<link rel="stylesheet" href="styles.css"/>
+<!-- Lucide Icons -->
+<script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+<!-- Backend Loader Overlay -->
+<div id="backend-loader">
+  <canvas class="neural-canvas"></canvas>
+  <div class="loader-content">
+    <div class="neural-node">
+      <i data-lucide="cpu" style="width:40px;height:40px;color:#fff"></i>
+      <div class="node-pulse"></div>
+    </div>
+    <div class="loader-text">Neural Link Established</div>
+    <div class="loader-sub">Synchronizing with Backend...</div>
+  </div>
+</div>
+
+<div class="glow-bg">
+  <div class="glow-1"></div>
+  <div class="glow-2"></div>
+</div>
+
+<!-- ── Sidebar ── -->
+<aside class="sidebar">
+  <a href="index.html" class="logo">
+    <div class="logo-icon"><i data-lucide="trending-up"></i></div>
+    <span class="logo-text">StockAI</span>
+  </a>
+  <div class="nav-section">Evolution</div>
+  <a class="nav-item" href="index.html" id="nav-dashboard">
+    <i data-lucide="layout-dashboard" class="nav-icon"></i><span class="nav-label">Dashboard</span>
+  </a>
+  <a class="nav-item" href="market.html" id="nav-market">
+    <i data-lucide="globe" class="nav-icon"></i><span class="nav-label">Market Overview</span>
+  </a>
+  <a class="nav-item" href="analytics.html" id="nav-analytics">
+    <i data-lucide="bar-chart-3" class="nav-icon"></i><span class="nav-label">Analytics</span>
+  </a>
+  <div class="nav-section">Automation</div>
+  <a class="nav-item" href="alerts.html" id="nav-alerts">
+    <i data-lucide="bell" class="nav-icon"></i><span class="nav-label">Alerts</span>
+  </a>
+  <div class="nav-section">System</div>
+  <a class="nav-item" href="howitworks.html" id="nav-howitworks">
+    <i data-lucide="cpu" class="nav-icon"></i><span class="nav-label">How It Works</span>
+  </a>
+  <a class="nav-item" href="about.html" id="nav-about">
+    <i data-lucide="info" class="nav-icon"></i><span class="nav-label">About</span>
+  </a>
+  <div class="sidebar-footer">
+    <div class="status-pill">
+      <span class="status-dot"></span>
+      <span>LIVE ENGINE</span>
+    </div>
+    <div style="margin-top:12px; font-size: 11px; color: var(--muted);">Next Update: <span id="refresh-timer" style="color:var(--txt); font-weight:700;">5:00</span></div>
+    <div id="sb-time" style="margin-top:4px; font-family: monospace;"></div>
+  </div>
+</aside>
+
+<!-- ── Main Content ── -->
+<div class="main page">
+  <a href="index.html" class="back-link" style="display:inline-flex; align-items:center; gap:8px; margin-bottom:16px; color:var(--muted); text-decoration:none; font-size:14px; transition:color .2s" onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='var(--muted)'">
+    <i data-lucide="arrow-left" style="width:16px"></i> Back to Dashboard
+  </a>
+  
+  <div class="breadcrumb" style="display:flex; align-items:center; gap:8px; font-size:12px; color:var(--muted); margin-bottom:32px;">
+    <a href="index.html" style="color:inherit; text-decoration:none">Dashboard</a> 
+    <i data-lucide="chevron-right" style="width:12px"></i> 
+    <span id="bc-name" style="color:var(--txt)">Stock Detail</span>
+  </div>
+
+  <!-- Loading State -->
+  <div id="loading" style="text-align:center;padding:80px 20px;color:var(--dim)">
+    <div class="status-dot" style="width:12px; height:12px; margin:0 auto 24px"></div>
+    <p style="font-size:18px; font-weight:600; letter-spacing:-0.5px">Synchronizing Asset Intel...</p>
+  </div>
+
+  <!-- Error State -->
+  <div id="error" style="display:none" class="premium-card">
+    <div style="text-align:center; padding:40px">
+      <i data-lucide="alert-circle" style="width:48px; height:48px; color:var(--red); margin-bottom:16px"></i>
+      <h3 style="font-size:24px; font-weight:800; margin-bottom:12px">Asset Not Located</h3>
+      <p style="color:var(--muted); margin-bottom:24px">The requested ticker could not be resolved. Ensure the predictive backend is operational.</p>
+      <button class="btn-premium" onclick="location.href='index.html'">Return to Terminal</button>
+    </div>
+  </div>
+
+  <!-- Detail Content (hidden until loaded) -->
+  <div id="detail-content" style="display:none">
+    <!-- Header -->
+    <div class="detail-header" style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:40px">
+      <div class="detail-left">
+        <div class="ticker-label" id="d-ticker" style="font-family:monospace; color:var(--accent); font-weight:700; font-size:14px; letter-spacing:1px; margin-bottom:8px"></div>
+        <h1 id="d-name" style="font-weight:900; font-size:42px; letter-spacing:-1.5px; background:linear-gradient(to right, #fff, #94a3b8); background-clip:text; -webkit-background-clip:text; -webkit-text-fill-color:transparent;"></h1>
+      </div>
+      <div id="d-signal-badge" class="badge" style="font-size:18px; padding:8px 24px; border-radius:100px; font-weight:800; letter-spacing:1px"></div>
+    </div>
+
+    <!-- Key Metrics -->
+    <div class="stats-bar" style="margin-bottom:40px">
+      <div class="stat">
+        <div class="stat-num" id="d-price" style="font-size:28px">₹—</div>
+        <div class="stat-lbl">Execution Price</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" id="d-change" style="font-size:28px">—</div>
+        <div class="stat-lbl">Day Variance</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" id="d-confidence" style="font-size:28px">—</div>
+        <div class="stat-lbl">Signal Confidence</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num purple" id="d-accuracy" style="font-size:28px">—</div>
+        <div class="stat-lbl">Historical Precision</div>
+      </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns: 1.5fr 1fr; gap:32px; margin-bottom:40px">
+      <!-- Signal Analysis -->
+      <div class="premium-card" style="padding:40px">
+        <h3 style="font-size:18px; font-weight:700; margin-bottom:32px; display:flex; gap:10px; align-items:center"><i data-lucide="cpu" style="color:var(--accent)"></i> Neural Inference Analysis</h3>
+        <div style="display:flex; align-items:center; gap:32px; flex-wrap:wrap">
+          <div id="d-signal-large" style="font-size:72px; font-weight:900; letter-spacing:-3px; line-height:1"></div>
+          <div style="flex:1; min-width:240px">
+            <p id="d-recommendation" style="font-size:15px; color:var(--muted); line-height:1.7; margin-bottom:24px"></p>
+            <div class="cbar-wrap">
+              <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; color:var(--muted); margin-bottom:8px">
+                <span>INTENSITY ARRAY</span>
+                <span id="d-conf-pct"></span>
+              </div>
+              <div class="cbar" style="height:10px"><div class="cbar-fill" id="d-conf-bar" style="width:0%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Model Specifications -->
+      <div class="premium-card" style="padding:40px">
+        <h3 style="font-size:18px; font-weight:700; margin-bottom:24px; display:flex; gap:10px; align-items:center"><i data-lucide="layers" style="color:var(--secondary)"></i> Inference Spec</h3>
+        <div class="table-container" style="border:none; background:transparent">
+          <table style="font-size:14px">
+            <tbody id="d-details-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="premium-card" style="text-align:center; padding:48px; background:radial-gradient(circle at top right, rgba(99,102,241,0.05), transparent)">
+      <i data-lucide="bell-ring" style="width:40px; height:40px; color:var(--accent); margin-bottom:16px"></i>
+      <h3 style="font-size:24px; font-weight:800; margin-bottom:12px">Persistent Edge Alerts</h3>
+      <p style="color:var(--muted); font-size:15px; margin-bottom:32px; max-width:500px; margin-left:auto; margin-right:auto">Synchronize your terminal to receive autonomous signal rotations for this asset directly in your secure inbox.</p>
+      <a href="alerts.html" class="btn-premium" style="display:inline-flex; text-decoration:none">Deploy Alert Node <i data-lucide="chevron-right" style="width:18px; margin-left:8px"></i></a>
+    </div>
+  </div>
+
+  <div class="page-footer">Node Intel: Yahoo Global Node · Predictive Architecture: XGBoost Ensemble · ⚠️ Stochastic Risk applies</div>
+</div>
+
+
+<script src="shared.js"></script>
+<script>
+const ticker = new URLSearchParams(location.search).get('ticker');
+
+async function loadStock() {
+  if (!ticker) { showError(); return; }
+  try {
+    const res = await fetch(`${API}/api/stocks/${ticker}`);
+    if (!res.ok) throw new Error();
+    const json = await res.json();
+    const s = json.data;
+    if (!s) throw new Error();
+    renderDetail(s);
+  } catch {
+    showError();
+  }
+}
+
+function showError() {
+  document.getElementById('loading').style.display = 'none';
+  document.getElementById('error').style.display = 'block';
+}
+
+function renderDetail(s) {
+  document.title = `StockAI — ${s.name}`;
+  document.getElementById('bc-name').textContent = s.name;
+  document.getElementById('d-ticker').textContent = s.ticker;
+  document.getElementById('d-name').textContent = s.name;
+
+  const sig = (s.signal||'HOLD').toLowerCase();
+  const sigBadge = document.getElementById('d-signal-badge');
+  sigBadge.textContent = s.signal;
+  sigBadge.className = 'badge ' + sig;
+
+  const prc = s.price>0 ? `₹${s.price.toLocaleString('en-IN',{minimumFractionDigits:2})}` : '—';
+  document.getElementById('d-price').textContent = prc;
+
+  const c = s.change_pct||0;
+  const chgEl = document.getElementById('d-change');
+  chgEl.textContent = `${c>=0?'+':''}${c.toFixed(2)}%`;
+  chgEl.style.color = c>0?'var(--green)':c<0?'var(--red)':'var(--muted)';
+
+  const conf = Math.round((s.confidence||.5)*100);
+  document.getElementById('d-confidence').textContent = conf + '%';
+  document.getElementById('d-confidence').style.color = sig==='buy'?'var(--green)':sig==='sell'?'var(--red)':'var(--yellow)';
+
+  const acc = s.trained ? `${(s.display_accuracy*100).toFixed(1)}%` : '—';
+  document.getElementById('d-accuracy').textContent = acc;
+
+  const sigLarge = document.getElementById('d-signal-large');
+  sigLarge.textContent = s.signal;
+  sigLarge.style.color = sig==='buy'?'var(--green)':sig==='sell'?'var(--red)':'var(--yellow)';
+
+  const recText = sig==='buy'
+    ? `The ensemble model detects a significant <strong style="color:var(--green)">BULLISH BIAS</strong> for ${s.name} at ${conf}% intensity. Multi-factor convergence across RSI and Momentum oscillators suggests immediate upside liquidity.`
+    : sig==='sell'
+    ? `The ensemble model detects a significant <strong style="color:var(--red)">BEARISH BIAS</strong> for ${s.name} at ${conf}% intensity. Technical entropy analysis suggests a high-probability rotation towards downside support levels.`
+    : `The network is currently in a <strong style="color:var(--yellow)">NEUTRAL BIAS</strong> phase for ${s.name}. Confidence thresholds (60.0%) have not been breached. Maintain a defensive posture until a trend breakout is authenticated.`;
+  document.getElementById('d-recommendation').innerHTML = recText;
+
+  document.getElementById('d-conf-pct').textContent = conf + '%';
+  const confBar = document.getElementById('d-conf-bar');
+  confBar.style.width = conf + '%';
+  confBar.className = 'cbar-fill ' + sig;
+
+  const sc = sig==='buy'?'var(--green)':sig==='sell'?'var(--red)':'var(--yellow)';
+  document.getElementById('d-details-table').innerHTML = `
+    <tr><td style="color:var(--muted)">Protocol Node</td><td style="text-align:right; font-weight:800">${s.ticker}</td></tr>
+    <tr><td style="color:var(--muted)">Deployment</td><td style="text-align:right">${s.name}</td></tr>
+    <tr><td style="color:var(--muted)">Current Alpha</td><td style="text-align:right; color:var(--green); font-weight:800">${prc}</td></tr>
+    <tr><td style="color:var(--muted)">Theta Bias</td><td style="text-align:right; font-weight:800; color:${sc}">${s.signal}</td></tr>
+    <tr><td style="color:var(--muted)">Confidence Array</td><td style="text-align:right">${conf}%</td></tr>
+    <tr><td style="color:var(--muted)">Node Accuracy</td><td style="text-align:right">${acc}</td></tr>
+    <tr><td style="color:var(--muted)">Encryption Status</td><td style="text-align:right; color:var(--green)">PROCESSED</td></tr>
+    <tr><td style="color:var(--muted)">ML Architecture</td><td style="text-align:right">XGBoost Ensemble</td></tr>`;
+
+  document.getElementById('loading').style.display = 'none';
+  document.getElementById('detail-content').style.display = 'block';
+  
+  initIcons();
+}
+
+loadStock();
+</script>
+</body>
+</html>
+
+</body>
+</html>

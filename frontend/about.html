@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>StockAI — About</title>
+<meta name="description" content="About StockAI — AI-powered trading signals for NSE stocks, inspired by Zerodha."/>
+<link rel="stylesheet" href="styles.css"/>
+<!-- Lucide Icons -->
+<script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+<!-- Backend Loader Overlay -->
+<div id="backend-loader">
+  <canvas class="neural-canvas"></canvas>
+  <div class="loader-content">
+    <div class="neural-node">
+      <i data-lucide="cpu" style="width:40px;height:40px;color:#fff"></i>
+      <div class="node-pulse"></div>
+    </div>
+    <div class="loader-text">Neural Link Established</div>
+    <div class="loader-sub">Synchronizing with Backend...</div>
+  </div>
+</div>
+
+<div class="glow-bg">
+  <div class="glow-1"></div>
+  <div class="glow-2"></div>
+</div>
+
+<!-- ── Sidebar ── -->
+<aside class="sidebar">
+  <a href="index.html" class="logo">
+    <div class="logo-icon"><i data-lucide="trending-up"></i></div>
+    <span class="logo-text">StockAI</span>
+  </a>
+  <div class="nav-section">Evolution</div>
+  <a class="nav-item" href="index.html" id="nav-dashboard">
+    <i data-lucide="layout-dashboard" class="nav-icon"></i><span class="nav-label">Dashboard</span>
+  </a>
+  <a class="nav-item" href="market.html" id="nav-market">
+    <i data-lucide="globe" class="nav-icon"></i><span class="nav-label">Market Overview</span>
+  </a>
+  <a class="nav-item" href="analytics.html" id="nav-analytics">
+    <i data-lucide="bar-chart-3" class="nav-icon"></i><span class="nav-label">Analytics</span>
+  </a>
+  <div class="nav-section">Automation</div>
+  <a class="nav-item" href="alerts.html" id="nav-alerts">
+    <i data-lucide="bell" class="nav-icon"></i><span class="nav-label">Alerts</span>
+  </a>
+  <div class="nav-section">System</div>
+  <a class="nav-item" href="howitworks.html" id="nav-howitworks">
+    <i data-lucide="cpu" class="nav-icon"></i><span class="nav-label">How It Works</span>
+  </a>
+  <a class="nav-item" href="about.html" id="nav-about">
+    <i data-lucide="info" class="nav-icon"></i><span class="nav-label">About</span>
+  </a>
+  <div class="sidebar-footer">
+    <div class="status-pill">
+      <span class="status-dot"></span>
+      <span>LIVE ENGINE</span>
+    </div>
+    <div style="margin-top:12px; font-size: 11px; color: var(--muted);">Next Update: <span id="refresh-timer" style="color:var(--txt); font-weight:700;">5:00</span></div>
+    <div id="sb-time" style="margin-top:4px; font-family: monospace;"></div>
+  </div>
+</aside>
+
+<!-- ── Main Content ── -->
+<div class="main page">
+  <div class="page-header">
+    <div class="page-title">Platform Intelligence</div>
+    <div class="page-sub">The fusion of institutional finance and predictive AI</div>
+  </div>
+
+  <!-- Hero -->
+  <div class="premium-card" style="margin-bottom:32px; padding:48px; text-align:center">
+    <h2 style="font-size:36px; font-weight:800; margin-bottom:16px; background:linear-gradient(to right, #fff, var(--accent)); background-clip:text; -webkit-background-clip:text; -webkit-text-fill-color:transparent;">The Next Evolution of Alpha</h2>
+    <p style="color:var(--muted); font-size:18px; line-height:1.7; max-width:900px; margin:0 auto">StockAI is a high-performance signal engine monitoring the NSE Tier-1 assets. By leveraging deep ensemble learning (XGBoost) architecture, we distill years of technical entropy into actionable directional bias — delivered 24/7 across the cloud.</p>
+  </div>
+
+  <!-- Features -->
+  <div style="margin-bottom:48px">
+    <h3 style="display:flex; align-items:center; gap:10px; margin-bottom:24px; font-size:20px"><i data-lucide="sparkles" style="color:var(--yellow)"></i> Platform Capabilities</h3>
+    <div class="features-grid">
+      <div class="feat"><div class="feat-icon"><i data-lucide="radio"></i></div><h4>High-Freq Intake</h4><p>Live ticker synchronization from global exchange nodes every 15 minutes.</p></div>
+      <div class="feat"><div class="feat-icon"><i data-lucide="brain-circuit"></i></div><h4>Neural Decisioning</h4><p>XGBoost logic processing 10+ years of technical indicators per asset.</p></div>
+      <div class="feat"><div class="feat-icon"><i data-lucide="mailbox"></i></div><h4>Autonomous Alerts</h4><p>Zero-latency SMTP dispatch for buy/sell events — no session required.</p></div>
+      <div class="feat"><div class="feat-icon"><i data-lucide="cloud-lightning"></i></div><h4>Edge Deployment</h4><p>Cloud-native worker nodes ensure signal persistence and 99.9% uptime.</p></div>
+      <div class="feat"><div class="feat-icon"><i data-lucide="shield-check"></i></div><h4>Stateless Protocol</h4><p>Privacy-first design: no local session tracking or storage required.</p></div>
+      <div class="feat"><div class="feat-icon"><i data-lucide="bar-chart-2"></i></div><h4>Tier-1 Basket</h4><p>Precision coverage for India's highest liquidity NSE assets.</p></div>
+    </div>
+  </div>
+
+  <!-- Statistics -->
+  <div style="margin-bottom:48px">
+    <h3 style="display:flex; align-items:center; gap:10px; margin-bottom:24px; font-size:20px"><i data-lucide="gauge" style="color:var(--accent)"></i> Network Metrics</h3>
+    <div class="stats-bar" style="grid-template-columns:repeat(3,1fr)">
+      <div class="stat"><div class="stat-num purple">10</div><div class="stat-lbl">Primary Assets</div></div>
+      <div class="stat"><div class="stat-num green">100%</div><div class="stat-lbl">Cloud Redundancy</div></div>
+      <div class="stat"><div class="stat-num yellow">900s</div><div class="stat-lbl">Inference Cycle</div></div>
+    </div>
+  </div>
+
+  <!-- How to Use -->
+  <div class="premium-card" style="margin-bottom:32px; padding:32px">
+    <h3 style="display:flex; align-items:center; gap:10px; margin-bottom:24px; font-size:20px"><i data-lucide="rocket" style="color:var(--accent)"></i> Operational Roadmap</h3>
+    <div class="steps" style="margin-top:0">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body"><h4>Initialize Dashboard</h4><p>Monitor the global signal array via our <a href="index.html" style="color:var(--accent); text-decoration:none; font-weight:700">Command Center</a>.</p></div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body"><h4>Analyze Precision</h4><p>Evaluate model confidence and historical accuracy in <a href="analytics.html" style="color:var(--accent); text-decoration:none; font-weight:700">Market Intel</a>.</p></div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body"><h4>Sync Endpoints</h4><p>Enable persistent edge notifications via the <a href="alerts.html" style="color:var(--accent); text-decoration:none; font-weight:700">Alert System</a>.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Disclaimer -->
+  <div class="premium-card" style="border-left:4px solid var(--red)">
+    <h3 style="display:flex; align-items:center; gap:10px; margin-bottom:12px; font-size:18px"><i data-lucide="alert-triangle" style="color:var(--red)"></i> Risk Disclosure</h3>
+    <p style="color:var(--muted); font-size:14px; line-height:1.6">StockAI signals are generated via deterministic machine learning models and are intended for research purposes. This is not financial advice. Markets are inherently stochastic; always perform independent validation before execution.</p>
+  </div>
+
+  <div class="page-footer">Forged for transparency and real-time execution excellence</div>
+</div>
+
+<script src="shared.js"></script>
+</body>
+</html>
+
+<script src="shared.js"></script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>StockAI — Email Alerts</title>
+<meta name="description" content="Subscribe to AI-powered Buy/Sell email alerts for top NSE stocks."/>
+<link rel="stylesheet" href="styles.css"/>
+<!-- Lucide Icons -->
+<script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+<!-- Backend Loader Overlay -->
+<div id="backend-loader">
+  <canvas class="neural-canvas"></canvas>
+  <div class="loader-content">
+    <div class="neural-node">
+      <i data-lucide="cpu" style="width:40px;height:40px;color:#fff"></i>
+      <div class="node-pulse"></div>
+    </div>
+    <div class="loader-text">Neural Link Established</div>
+    <div class="loader-sub">Synchronizing with Backend...</div>
+  </div>
+</div>
+
+<div class="glow-bg">
+  <div class="glow-1"></div>
+  <div class="glow-2"></div>
+</div>
+
+<!-- ── Sidebar ── -->
+<aside class="sidebar">
+  <a href="index.html" class="logo">
+    <div class="logo-icon"><i data-lucide="trending-up"></i></div>
+    <span class="logo-text">StockAI</span>
+  </a>
+  <div class="nav-section">Evolution</div>
+  <a class="nav-item" href="index.html" id="nav-dashboard">
+    <i data-lucide="layout-dashboard" class="nav-icon"></i><span class="nav-label">Dashboard</span>
+  </a>
+  <a class="nav-item" href="market.html" id="nav-market">
+    <i data-lucide="globe" class="nav-icon"></i><span class="nav-label">Market Overview</span>
+  </a>
+  <a class="nav-item" href="analytics.html" id="nav-analytics">
+    <i data-lucide="bar-chart-3" class="nav-icon"></i><span class="nav-label">Analytics</span>
+  </a>
+  <div class="nav-section">Automation</div>
+  <a class="nav-item" href="alerts.html" id="nav-alerts">
+    <i data-lucide="bell" class="nav-icon"></i><span class="nav-label">Alerts</span>
+  </a>
+  <div class="nav-section">System</div>
+  <a class="nav-item" href="howitworks.html" id="nav-howitworks">
+    <i data-lucide="cpu" class="nav-icon"></i><span class="nav-label">How It Works</span>
+  </a>
+  <a class="nav-item" href="about.html" id="nav-about">
+    <i data-lucide="info" class="nav-icon"></i><span class="nav-label">About</span>
+  </a>
+  <div class="sidebar-footer">
+    <div class="status-pill">
+      <span class="status-dot"></span>
+      <span>LIVE ENGINE</span>
+    </div>
+    <div style="margin-top:12px; font-size: 11px; color: var(--muted);">Next Update: <span id="refresh-timer" style="color:var(--txt); font-weight:700;">5:00</span></div>
+    <div id="sb-time" style="margin-top:4px; font-family: monospace;"></div>
+  </div>
+</aside>
+
+<!-- ── Main Content ── -->
+<div class="main page">
+  <div class="page-header">
+    <div class="page-title">Predictive Alerts</div>
+    <div class="page-sub">Get high-conviction signals delivered directly to your workstation</div>
+  </div>
+
+  <!-- Subscribe Card -->
+  <div class="premium-card" style="margin-bottom:32px">
+    <div style="display:flex; align-items:center; gap:16px; margin-bottom:12px;">
+      <i data-lucide="mail" style="color:var(--accent); width:32px; height:32px"></i>
+      <h2 style="font-size:24px; font-weight:800">Subscribe to 24/7 Intel</h2>
+    </div>
+    <p style="color:var(--muted); margin-bottom:32px; font-size:15px; line-height:1.6">Our AI engine executes background jobs every 15 minutes. When a strategic <span style="color:var(--green); font-weight:600">BUY</span> or <span style="color:var(--red); font-weight:600">SELL</span> signal is authenticated, you'll receive an instant notification.</p>
+    
+    <div class="input-group">
+      <input class="glass-input" type="email" id="sub-email" placeholder="Enter your corporate or personal email..."/>
+      <button class="btn-premium" id="sub-btn" onclick="subscribe()"><i data-lucide="send" style="width:18px"></i> Activate Alerts</button>
+    </div>
+    <div class="amsg" id="amsg"></div>
+  </div>
+
+  <!-- Alert System Details -->
+  <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:24px;">
+    <div class="premium-card" style="padding:28px">
+      <h3 style="display:flex; align-items:center; gap:10px; margin-bottom:20px; font-size:18px"><i data-lucide="activity" style="color:var(--secondary)"></i> System Workflow</h3>
+      <div class="leaderboard" style="gap:16px">
+        <div class="leader-row" style="background:rgba(255,255,255,0.02)">
+          <div class="leader-rank" style="background:var(--accent); color:#fff; width:32px; height:32px">1</div>
+          <div class="leader-info"><div class="leader-name">Data Ingestion</div><div class="leader-ticker">Yahoo Finance API Sync</div></div>
+        </div>
+        <div class="leader-row" style="background:rgba(255,255,255,0.02)">
+          <div class="leader-rank" style="background:var(--secondary); color:#fff; width:32px; height:32px">2</div>
+          <div class="leader-info"><div class="leader-name">Model Inference</div><div class="leader-ticker">XGBoost Signal Generation</div></div>
+        </div>
+        <div class="leader-row" style="background:rgba(255,255,255,0.02)">
+          <div class="leader-rank" style="background:var(--green); color:#fff; width:32px; height:32px">3</div>
+          <div class="leader-info"><div class="leader-name">Instant Alert</div><div class="leader-ticker">SMTP Dispatch Engine</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="premium-card" style="padding:28px">
+      <h3 style="display:flex; align-items:center; gap:10px; margin-bottom:20px; font-size:18px"><i data-lucide="shield-check" style="color:var(--green)"></i> Platform Security</h3>
+      <ul style="list-style:none; display:grid; gap:12px; font-size:14px; color:var(--muted)">
+        <li style="display:flex; gap:10px"><i data-lucide="check-circle-2" style="width:18px; color:var(--green); flex-shrink:0"></i> No Login Required</li>
+        <li style="display:flex; gap:10px"><i data-lucide="check-circle-2" style="width:18px; color:var(--green); flex-shrink:0"></i> End-to-End Encryption</li>
+        <li style="display:flex; gap:10px"><i data-lucide="check-circle-2" style="width:18px; color:var(--green); flex-shrink:0"></i> GDPR Compliant Data Handling</li>
+        <li style="display:flex; gap:10px"><i data-lucide="check-circle-2" style="width:18px; color:var(--green); flex-shrink:0"></i> One-Click Unsubscribe</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="page-footer">System infrastructure by Gmail SMTP · Deployed on Render Global Edge</div>
+</div>
+
+<script src="shared.js"></script>
+<script>
+async function subscribe() {
+  const email = document.getElementById('sub-email').value.trim();
+  const msg = document.getElementById('amsg'), btn = document.getElementById('sub-btn');
+  if(!email||!email.includes('@')) { showAMsg('Please enter a valid email.','err'); return; }
+  btn.disabled=true; btn.textContent='Subscribing...';
+  try {
+    // Fetch current stock tickers for subscription
+    let tickers = [];
+    try {
+      const json = await fetchStocks();
+      tickers = (json.data||[]).map(s=>s.ticker);
+    } catch {}
+    const res = await fetch(`${API}/api/subscribe`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,stocks:tickers})});
+    const j = await res.json();
+    if(res.ok){showAMsg(`✅ ${j.message}`,'ok');document.getElementById('sub-email').value='';}
+    else throw new Error(j.detail||'Failed');
+  } catch(e){showAMsg(`❌ ${e.message}`,'err');}
+  finally{btn.disabled=false;btn.textContent='Subscribe';}
+}
+function showAMsg(t,cls){const el=document.getElementById('amsg');el.textContent=t;el.className='amsg '+cls;el.style.display='block';setTimeout(()=>el.style.display='none',5000);}
+</script>
+</body>
+</html>

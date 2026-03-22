@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>StockAI — Analytics</title>
+<meta name="description" content="AI signal analytics with signal distribution, top performers, and accuracy insights."/>
+<link rel="stylesheet" href="styles.css"/>
+<!-- Lucide Icons -->
+<script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+<!-- Backend Loader Overlay -->
+<div id="backend-loader">
+  <canvas class="neural-canvas"></canvas>
+  <div class="loader-content">
+    <div class="neural-node">
+      <i data-lucide="cpu" style="width:40px;height:40px;color:#fff"></i>
+      <div class="node-pulse"></div>
+    </div>
+    <div class="loader-text">Neural Link Established</div>
+    <div class="loader-sub">Synchronizing with Backend...</div>
+  </div>
+</div>
+
+<div class="glow-bg">
+  <div class="glow-1"></div>
+  <div class="glow-2"></div>
+</div>
+
+<!-- ── Sidebar ── -->
+<aside class="sidebar">
+  <a href="index.html" class="logo">
+    <div class="logo-icon"><i data-lucide="trending-up"></i></div>
+    <span class="logo-text">StockAI</span>
+  </a>
+  <div class="nav-section">Evolution</div>
+  <a class="nav-item" href="index.html" id="nav-dashboard">
+    <i data-lucide="layout-dashboard" class="nav-icon"></i><span class="nav-label">Dashboard</span>
+  </a>
+  <a class="nav-item" href="market.html" id="nav-market">
+    <i data-lucide="globe" class="nav-icon"></i><span class="nav-label">Market Overview</span>
+  </a>
+  <a class="nav-item" href="analytics.html" id="nav-analytics">
+    <i data-lucide="bar-chart-3" class="nav-icon"></i><span class="nav-label">Analytics</span>
+  </a>
+  <div class="nav-section">Automation</div>
+  <a class="nav-item" href="alerts.html" id="nav-alerts">
+    <i data-lucide="bell" class="nav-icon"></i><span class="nav-label">Alerts</span>
+  </a>
+  <div class="nav-section">System</div>
+  <a class="nav-item" href="howitworks.html" id="nav-howitworks">
+    <i data-lucide="cpu" class="nav-icon"></i><span class="nav-label">How It Works</span>
+  </a>
+  <a class="nav-item" href="about.html" id="nav-about">
+    <i data-lucide="info" class="nav-icon"></i><span class="nav-label">About</span>
+  </a>
+  <div class="sidebar-footer">
+    <div class="status-pill">
+      <span class="status-dot"></span>
+      <span>LIVE ENGINE</span>
+    </div>
+    <div style="margin-top:12px; font-size: 11px; color: var(--muted);">Next Update: <span id="refresh-timer" style="color:var(--txt); font-weight:700;">5:00</span></div>
+    <div id="sb-time" style="margin-top:4px; font-family: monospace;"></div>
+  </div>
+</aside>
+
+<!-- ── Main Content ── -->
+<div class="main page">
+  <div class="page-header">
+    <div class="page-title">Market Intel</div>
+    <div class="page-sub">Comprehensive signal distribution and model performance metrics</div>
+  </div>
+
+  <div class="analytics-grid" style="margin-bottom:32px">
+    <!-- Signal Distribution Donut -->
+    <div class="premium-card">
+      <h3 style="font-size:18px; font-weight:700; margin-bottom:24px; display:flex; gap:10px; align-items:center"><i data-lucide="pie-chart" style="color:var(--accent)"></i> Strategic Distribution</h3>
+      <div class="donut-wrap">
+        <canvas id="donut" width="180" height="180"></canvas>
+        <div class="donut-legend" id="donut-legend"></div>
+      </div>
+    </div>
+
+    <!-- Top Performers -->
+    <div class="premium-card">
+      <h3 style="font-size:18px; font-weight:700; margin-bottom:24px; display:flex; gap:10px; align-items:center"><i data-lucide="award" style="color:var(--yellow)"></i> High Confidence Assets</h3>
+      <div class="leaderboard" id="leaderboard" style="gap:12px">
+        <div style="text-align:center;padding:30px;color:var(--dim)">Synthesizing confidence levels...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Accuracy Table -->
+  <div class="premium-card" style="margin-bottom:32px; padding:32px">
+    <h3 style="font-size:18px; font-weight:700; margin-bottom:24px; display:flex; gap:10px; align-items:center"><i data-lucide="check-circle-2" style="color:var(--green)"></i> Model Precision Benchmarks</h3>
+    <div class="table-container" style="border:none; background:transparent">
+      <table>
+        <thead>
+          <tr>
+            <th>Asset Name</th>
+            <th style="text-align:right">Precision</th>
+            <th style="min-width:180px">Confidence Bar</th>
+            <th style="text-align:center">Current Bias</th>
+            <th style="text-align:right">Reliability</th>
+          </tr>
+        </thead>
+        <tbody id="acc-tbody">
+          <tr><td colspan="5" style="text-align:center;padding:30px;color:var(--dim)">Calculating accuracy benchmarks...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Signal Strength Heatmap -->
+  <div class="premium-card">
+    <h3 style="font-size:18px; font-weight:700; margin-bottom:24px; display:flex; gap:10px; align-items:center"><i data-lucide="flame" style="color:var(--red)"></i> Market Momentum Heatmap</h3>
+    <div id="heatmap" style="display:grid;grid-template-columns:repeat(auto-fill, minmax(140px, 1fr));gap:16px;margin-top:14px"></div>
+  </div>
+
+  <div class="page-footer">Analytics derived from live XGBoost inference · Refresh rate: 300s</div>
+</div>
+
+<script src="shared.js"></script>
+<script>
+async function loadAnalytics() {
+  try {
+    const json = await fetchStocks();
+    const stocks = json.data || [];
+    drawDonut(stocks);
+    renderLeaderboard(stocks);
+    renderAccuracyTable(stocks);
+    renderHeatmap(stocks);
+  } catch {
+    document.getElementById('leaderboard').innerHTML = '<div style="text-align:center;padding:30px;color:var(--red)">⚠️ Signal synchronization failed</div>';
+  }
+}
+
+function drawDonut(stocks) {
+  const canvas = document.getElementById('donut');
+  const ctx = canvas.getContext('2d');
+  const buy = stocks.filter(s=>s.signal==='BUY').length;
+  const sell = stocks.filter(s=>s.signal==='SELL').length;
+  const hold = stocks.filter(s=>s.signal==='HOLD').length;
+  const total = buy + sell + hold || 1;
+  const data = [
+    { label: 'Buy', count: buy, color: '#10b981' },
+    { label: 'Sell', count: sell, color: '#ef4444' },
+    { label: 'Hold', count: hold, color: '#f59e0b' },
+  ];
+  const cx = 90, cy = 90, r = 70, inner = 48;
+  let startAngle = -Math.PI/2;
+  ctx.clearRect(0,0,180,180);
+  data.forEach(d => {
+    const slice = (d.count/total) * Math.PI * 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, startAngle, startAngle + slice);
+    ctx.arc(cx, cy, inner, startAngle + slice, startAngle, true);
+    ctx.closePath();
+    ctx.fillStyle = d.color;
+    ctx.fill();
+    startAngle += slice;
+  });
+  // Center text
+  ctx.fillStyle = '#f8fafc';
+  ctx.font = '700 24px Outfit';
+  ctx.textAlign = 'center';
+  ctx.fillText(total, cx, cy - 2);
+  ctx.font = '600 11px Outfit';
+  ctx.fillStyle = '#64748b';
+  ctx.fillText('ASSETS', cx, cy + 16);
+
+  // Legend
+  const legend = document.getElementById('donut-legend');
+  legend.innerHTML = data.map(d =>
+    `<div class="legend-item"><div class="legend-dot" style="background:${d.color}"></div><span style="color:var(--muted)">${d.label}:</span> <strong>${d.count}</strong></div>`
+  ).join('');
+}
+
+function renderLeaderboard(stocks) {
+  const sorted = [...stocks].sort((a,b) => (b.confidence||0) - (a.confidence||0));
+  const top = sorted.slice(0, 5);
+  const ranks = ['gold','silver','bronze','',''];
+  const lb = document.getElementById('leaderboard');
+  lb.innerHTML = top.map((s, i) => {
+    const sig = (s.signal||'HOLD').toLowerCase();
+    const sigColor = sig==='buy'?'var(--green)':sig==='sell'?'var(--red)':'var(--yellow)';
+    return `<div class="leader-row" style="cursor:pointer" onclick="location.href='stock.html?ticker=${s.ticker}'">
+      <div class="leader-rank ${ranks[i]||''}">${i+1}</div>
+      <div class="leader-info">
+        <div class="leader-name">${s.name}</div>
+        <div class="leader-ticker">${s.ticker}</div>
+      </div>
+      <div class="leader-val" style="color:${sigColor}">${Math.round((s.confidence||.5)*100)}%</div>
+    </div>`;
+  }).join('');
+}
+
+function renderAccuracyTable(stocks) {
+  const tbody = document.getElementById('acc-tbody');
+  const sorted = [...stocks].sort((a,b) => (b.display_accuracy||0) - (a.display_accuracy||0));
+  tbody.innerHTML = sorted.map(s => {
+    const sig = (s.signal||'HOLD').toLowerCase();
+    const acc = s.trained ? (s.display_accuracy*100).toFixed(1) : 0;
+    const barColor = sig==='buy'?'var(--green)':sig==='sell'?'var(--red)':'var(--yellow)';
+    return `<tr>
+      <td style="font-weight:700">${s.name}</td>
+      <td style="text-align:right; font-weight:800; color:${barColor}">${acc}%</td>
+      <td><div class="cbar" style="width:100%"><div class="cbar-fill ${sig}" style="width:${acc}%"></div></div></td>
+      <td style="text-align:center"><span class="badge ${sig}">${s.signal}</span></td>
+      <td style="text-align:right; font-weight:600">${Math.round((s.confidence||.5)*100)}%</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderHeatmap(stocks) {
+  const heatmap = document.getElementById('heatmap');
+  heatmap.innerHTML = stocks.map(s => {
+    const sig = (s.signal||'HOLD').toLowerCase();
+    const conf = Math.round((s.confidence||.5)*100);
+    const bg = sig==='buy'?`rgba(16,185,129,${conf/200})`:sig==='sell'?`rgba(239,68,68,${conf/200})`:`rgba(245,158,11,${conf/200})`;
+    const border = sig==='buy'?'rgba(16,185,129,0.3)':sig==='sell'?'rgba(239,68,68,0.3)':'rgba(245,158,11,0.3)';
+    return `<div class="card" style="background:${bg}; border-color:${border}; padding:16px; text-align:center;" onclick="location.href='stock.html?ticker=${s.ticker}'">
+      <div style="font-size:12px; font-weight:700; color:var(--muted); margin-bottom:8px">${s.ticker.replace('.NS','')}</div>
+      <div style="font-size:24px; font-weight:800">${conf}%</div>
+      <div style="font-size:12px; font-weight:600; color:var(--muted); margin-top:4px">${s.signal}</div>
+    </div>`;
+  }).join('');
+  initIcons();
+}
+
+loadAnalytics();
+</script>
+</body>
+</html>
+
+<script src="shared.js"></script>
+<script>
+async function loadAnalytics() {
+  try {
+    const json = await fetchStocks();
+    const stocks = json.data || [];
+    drawDonut(stocks);
+    renderLeaderboard(stocks);
+    renderAccuracyTable(stocks);
+    renderHeatmap(stocks);
+  } catch {
+    document.getElementById('leaderboard').innerHTML = '<div style="text-align:center;padding:30px;color:var(--red)">⚠️ Could not load data</div>';
+  }
+}
+
+function drawDonut(stocks) {
+  const canvas = document.getElementById('donut');
+  const ctx = canvas.getContext('2d');
+  const buy = stocks.filter(s=>s.signal==='BUY').length;
+  const sell = stocks.filter(s=>s.signal==='SELL').length;
+  const hold = stocks.filter(s=>s.signal==='HOLD').length;
+  const total = buy + sell + hold || 1;
+  const data = [
+    { label: 'Buy', count: buy, color: '#00d68f' },
+    { label: 'Sell', count: sell, color: '#ff4757' },
+    { label: 'Hold', count: hold, color: '#f0c040' },
+  ];
+  const cx = 90, cy = 90, r = 70, inner = 44;
+  let startAngle = -Math.PI/2;
+  ctx.clearRect(0,0,180,180);
+  data.forEach(d => {
+    const slice = (d.count/total) * Math.PI * 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, startAngle, startAngle + slice);
+    ctx.arc(cx, cy, inner, startAngle + slice, startAngle, true);
+    ctx.closePath();
+    ctx.fillStyle = d.color;
+    ctx.fill();
+    startAngle += slice;
+  });
+  // Center text
+  ctx.fillStyle = '#f0f0ff';
+  ctx.font = '800 22px Inter';
+  ctx.textAlign = 'center';
+  ctx.fillText(total, cx, cy - 2);
+  ctx.font = '500 10px Inter';
+  ctx.fillStyle = '#8888aa';
+  ctx.fillText('STOCKS', cx, cy + 14);
+
+  // Legend
+  const legend = document.getElementById('donut-legend');
+  legend.innerHTML = data.map(d =>
+    `<div class="legend-item"><div class="legend-dot" style="background:${d.color}"></div>${d.label}: <strong>${d.count}</strong> (${Math.round(d.count/total*100)}%)</div>`
+  ).join('');
+}
+
+function renderLeaderboard(stocks) {
+  const sorted = [...stocks].sort((a,b) => (b.confidence||0) - (a.confidence||0));
+  const top = sorted.slice(0, 5);
+  const ranks = ['gold','silver','bronze','',''];
+  const lb = document.getElementById('leaderboard');
+  lb.innerHTML = top.map((s, i) => {
+    const sig = (s.signal||'HOLD').toLowerCase();
+    const sigColor = sig==='buy'?'var(--green)':sig==='sell'?'var(--red)':'var(--yellow)';
+    return `<div class="leader-row" style="cursor:pointer" onclick="location.href='stock.html?ticker=${s.ticker}'">
+      <div class="leader-rank ${ranks[i]||''}">${i+1}</div>
+      <div class="leader-info">
+        <div class="leader-name">${s.name}</div>
+        <div class="leader-ticker">${s.ticker}</div>
+      </div>
+      <span class="badge ${sig}" style="font-size:11px;margin-right:8px">${s.signal}</span>
+      <div class="leader-val" style="color:${sigColor}">${Math.round((s.confidence||.5)*100)}%</div>
+    </div>`;
+  }).join('');
+}
+
+function renderAccuracyTable(stocks) {
+  const tbody = document.getElementById('acc-tbody');
+  const sorted = [...stocks].sort((a,b) => (b.display_accuracy||0) - (a.display_accuracy||0));
+  tbody.innerHTML = sorted.map(s => {
+    const sig = (s.signal||'HOLD').toLowerCase();
+    const acc = s.trained ? (s.display_accuracy*100).toFixed(1) : 0;
+    const barColor = sig==='buy'?'var(--green)':sig==='sell'?'var(--red)':'var(--yellow)';
+    return `<tr>
+      <td class="bold">${s.name}</td>
+      <td class="r" style="font-weight:700;color:${barColor}">${acc}%</td>
+      <td><div class="cbar" style="height:6px;width:100%;max-width:200px"><div class="cbar-fill ${sig}" style="width:${acc}%;height:100%"></div></div></td>
+      <td class="c"><span class="badge ${sig}" style="font-size:11px">${s.signal}</span></td>
+      <td class="r">${Math.round((s.confidence||.5)*100)}%</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderHeatmap(stocks) {
+  const heatmap = document.getElementById('heatmap');
+  heatmap.innerHTML = stocks.map(s => {
+    const sig = (s.signal||'HOLD').toLowerCase();
+    const conf = Math.round((s.confidence||.5)*100);
+    const bg = sig==='buy'?`rgba(0,214,143,${conf/150})`:sig==='sell'?`rgba(255,71,87,${conf/150})`:`rgba(240,192,64,${conf/150})`;
+    const border = sig==='buy'?'rgba(0,214,143,.3)':sig==='sell'?'rgba(255,71,87,.3)':'rgba(240,192,64,.3)';
+    return `<div style="background:${bg};border:1px solid ${border};border-radius:12px;padding:16px;text-align:center;cursor:pointer;transition:all .2s" onclick="location.href='stock.html?ticker=${s.ticker}'" onmouseover="this.style.transform='scale(1.04)'" onmouseout="this.style.transform=''">
+      <div style="font-size:11px;color:var(--dim);letter-spacing:.5px;margin-bottom:4px">${s.ticker.replace('.NS','')}</div>
+      <div style="font-size:20px;font-weight:800">${conf}%</div>
+      <div style="font-size:10px;color:var(--muted);margin-top:2px">${s.signal}</div>
+    </div>`;
+  }).join('');
+}
+
+loadAnalytics();
+setInterval(loadAnalytics, 5*60*1000);
+</script>
+</body>
+</html>

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>StockAI — AI Signal Dashboard</title>
+<meta name="description" content="Real-time AI-powered Buy/Sell/Hold signals for top NSE stocks using XGBoost."/>
+<link rel="stylesheet" href="styles.css"/>
+<!-- Lucide Icons -->
+<script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+<!-- Backend Loader Overlay -->
+<div id="backend-loader">
+  <canvas class="neural-canvas"></canvas>
+  <div class="loader-content">
+    <div class="neural-node">
+      <i data-lucide="cpu" style="width:40px;height:40px;color:#fff"></i>
+      <div class="node-pulse"></div>
+    </div>
+    <div class="loader-text">Neural Link Established</div>
+    <div class="loader-sub">Synchronizing with Backend...</div>
+  </div>
+</div>
+
+<div class="glow-bg">
+  <div class="glow-1"></div>
+  <div class="glow-2"></div>
+</div>
+
+<!-- ── Sidebar ── -->
+<aside class="sidebar">
+  <a href="index.html" class="logo">
+    <div class="logo-icon"><i data-lucide="trending-up"></i></div>
+    <span class="logo-text">StockAI</span>
+  </a>
+  <div class="nav-section">Evolution</div>
+  <a class="nav-item" href="index.html" id="nav-dashboard">
+    <i data-lucide="layout-dashboard" class="nav-icon"></i><span class="nav-label">Dashboard</span>
+  </a>
+  <a class="nav-item" href="market.html" id="nav-market">
+    <i data-lucide="globe" class="nav-icon"></i><span class="nav-label">Market Overview</span>
+  </a>
+  <a class="nav-item" href="analytics.html" id="nav-analytics">
+    <i data-lucide="bar-chart-3" class="nav-icon"></i><span class="nav-label">Analytics</span>
+  </a>
+  <div class="nav-section">Automation</div>
+  <a class="nav-item" href="alerts.html" id="nav-alerts">
+    <i data-lucide="bell" class="nav-icon"></i><span class="nav-label">Alerts</span>
+  </a>
+  <div class="nav-section">System</div>
+  <a class="nav-item" href="howitworks.html" id="nav-howitworks">
+    <i data-lucide="cpu" class="nav-icon"></i><span class="nav-label">How It Works</span>
+  </a>
+  <a class="nav-item" href="about.html" id="nav-about">
+    <i data-lucide="info" class="nav-icon"></i><span class="nav-label">About</span>
+  </a>
+  <div class="sidebar-footer">
+    <div class="status-pill">
+      <span class="status-dot"></span>
+      <span>LIVE ENGINE</span>
+    </div>
+    <div style="margin-top:12px; font-size: 11px; color: var(--muted);">Next Update: <span id="refresh-timer" style="color:var(--txt); font-weight:700;">5:00</span></div>
+    <div id="sb-time" style="margin-top:4px; font-family: monospace;"></div>
+  </div>
+</aside>
+
+<!-- ── Main Content ── -->
+<div class="main page">
+  <div class="page-header">
+    <div class="page-title">AI Signal Dashboard</div>
+    <div class="page-sub">Real-time predictive intelligence for top NSE assets</div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat"><div class="stat-num green" id="s-buy">—</div><div class="stat-lbl">Active Buy</div></div>
+    <div class="stat"><div class="stat-num red"   id="s-sell">—</div><div class="stat-lbl">Active Sell</div></div>
+    <div class="stat"><div class="stat-num yellow" id="s-hold">—</div><div class="stat-lbl">Market Hold</div></div>
+    <div class="stat"><div class="stat-num purple" id="s-acc">—</div><div class="stat-lbl">AI Accuracy</div></div>
+  </div>
+
+  <div class="toolbar">
+    <div class="search-box">
+      <i data-lucide="search"></i>
+      <input type="text" id="srch" placeholder="Search assets..." oninput="filterCards()"/>
+    </div>
+    <div class="filter-group">
+      <button class="fbtn active" id="fa" onclick="setFilter('all')">All Assets</button>
+      <button class="fbtn" id="fb" onclick="setFilter('buy')"><i data-lucide="trending-up" style="width:14px; color:var(--green)"></i> Buy</button>
+      <button class="fbtn" id="fs" onclick="setFilter('sell')"><i data-lucide="trending-down" style="width:14px; color:var(--red)"></i> Sell</button>
+    </div>
+  </div>
+
+  <div id="skel" class="skel-grid">
+    <div class="skel"><div class="sl" style="height:10px;width:40%"></div><div class="sl" style="height:16px;width:65%"></div><div class="sl" style="height:26px;width:50%;margin-top:12px"></div><div class="sl" style="height:8px;width:80%"></div></div>
+    <div class="skel"><div class="sl" style="height:10px;width:40%"></div><div class="sl" style="height:16px;width:65%"></div><div class="sl" style="height:26px;width:50%;margin-top:12px"></div><div class="sl" style="height:8px;width:80%"></div></div>
+    <div class="skel"><div class="sl" style="height:10px;width:40%"></div><div class="sl" style="height:16px;width:65%"></div><div class="sl" style="height:26px;width:50%;margin-top:12px"></div><div class="sl" style="height:8px;width:80%"></div></div>
+  </div>
+
+  <div class="grid" id="stock-grid" style="display:none"></div>
+
+  <div class="err" id="err-state" style="display:none">
+    <h3>⚠️ Could Not Load Data</h3>
+    <p>Make sure the backend is running at <code>http://localhost:8000</code></p>
+    <button class="retry" onclick="loadStocks()">↺ Retry</button>
+  </div>
+
+  <div class="page-footer">Last updated: <span id="last-upd">—</span> · Data: Yahoo Finance · ⚠️ Not financial advice</div>
+</div>
+
+
+<!-- Modal -->
+<div class="overlay" id="overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <div class="mhdr">
+      <div><div id="m-ticker" style="font-size:11px;color:var(--dim);letter-spacing:1px"></div><div id="m-name" style="font-size:18px;font-weight:700"></div></div>
+      <button class="mclose" onclick="closeModal(null)">✕</button>
+    </div>
+    <div id="m-sig" class="msig"></div>
+    <table class="mtable" id="m-tbl"></table>
+  </div>
+</div>
+
+<script src="shared.js"></script>
+<script>
+let allStocks = [], activeFilter = 'all';
+
+async function loadStocks() {
+  document.getElementById('skel').style.display = 'grid';
+  document.getElementById('stock-grid').style.display = 'none';
+  document.getElementById('err-state').style.display = 'none';
+  try {
+    const json = await fetchStocks();
+    allStocks = json.data || [];
+    updateStats();
+    renderCards();
+    document.getElementById('last-upd').textContent =
+      new Date(json.timestamp).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  } catch {
+    document.getElementById('skel').style.display = 'none';
+    document.getElementById('err-state').style.display = 'block';
+  }
+}
+
+function updateStats() {
+  const b = allStocks.filter(s=>s.signal==='BUY').length;
+  const s = allStocks.filter(s=>s.signal==='SELL').length;
+  const h = allStocks.filter(s=>s.signal==='HOLD').length;
+  const trained = allStocks.filter(s=>s.trained);
+  const acc = trained.length ? trained.reduce((sum,s)=>sum+s.display_accuracy,0)/trained.length : 0;
+  document.getElementById('s-buy').textContent = b;
+  document.getElementById('s-sell').textContent = s;
+  document.getElementById('s-hold').textContent = h;
+  document.getElementById('s-acc').textContent = acc ? `${(acc*100).toFixed(1)}%` : '—';
+}
+
+function renderCards() {
+  const grid = document.getElementById('stock-grid');
+  const q = document.getElementById('srch').value.toLowerCase();
+  const list = allStocks.filter(s => {
+    const mf = activeFilter==='all' || s.signal.toLowerCase()===activeFilter;
+    const ms = !q || s.ticker.toLowerCase().includes(q) || s.name.toLowerCase().includes(q);
+    return mf && ms;
+  });
+  grid.innerHTML = list.length ? list.map(buildCard).join('') :
+    `<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--dim)">No stocks match.</div>`;
+  document.getElementById('skel').style.display = 'none';
+  grid.style.display = 'grid';
+  initIcons();
+}
+
+function buildCard(s) {
+  const sig = (s.signal||'HOLD').toLowerCase();
+  const c = s.change_pct||0;
+  const cc = c>0?'pos':c<0?'neg':'neu';
+  const cs = `${c>=0?'+':''}${c.toFixed(2)}%`;
+  const conf = Math.round((s.confidence||.5)*100);
+  const acc = s.trained ? `${(s.display_accuracy*100).toFixed(1)}%` : '—';
+  const prc = s.price>0 ? `₹${s.price.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}` : '—';
+  const sigColor = sig==='buy'?'var(--green)':sig==='sell'?'var(--red)':'var(--yellow)';
+  return `<div class="card ${sig}" onclick="location.href='stock.html?ticker=${s.ticker}'">
+    <div class="ctop"><div class="ticker-b"><div class="cticker">${s.ticker}</div><div class="cname">${s.name}</div></div><span class="badge ${sig}">${s.signal}</span></div>
+    <div class="cprice"><span class="price">${prc}</span><span class="chg ${cc}">${cs}</span></div>
+    <div class="cmeta">
+      <div class="met"><div class="met-lbl">Confidence</div><div class="met-val" style="color:${sigColor}">${conf}%</div></div>
+      <div class="met"><div class="met-lbl">Accuracy</div><div class="met-val">${acc}</div></div>
+    </div>
+    <div class="cbar-wrap">
+      <div class="cbar-top"><span>Signal Strength</span><span>${conf}%</span></div>
+      <div class="cbar"><div class="cbar-fill ${sig}" style="width:${conf}%"></div></div>
+    </div>
+  </div>`;
+}
+
+function setFilter(f) {
+  activeFilter = f;
+  ['all','buy','sell','hold'].forEach(x => {
+    const el = document.getElementById('f'+x[0]);
+    el.classList.toggle('active', x===f);
+  });
+  renderCards();
+}
+function filterCards(){ renderCards(); }
+
+function openModal(ticker) {
+  const s = allStocks.find(x=>x.ticker===ticker);
+  if(!s) return;
+  const sig = (s.signal||'HOLD').toLowerCase();
+  document.getElementById('m-ticker').textContent = s.ticker;
+  document.getElementById('m-name').textContent = s.name;
+  const ms = document.getElementById('m-sig');
+  ms.textContent = s.signal; ms.className = 'msig '+sig;
+  const c = s.change_pct||0, cc=c>=0?'var(--green)':'var(--red)';
+  const prc = s.price>0?`₹${s.price.toLocaleString('en-IN',{minimumFractionDigits:2})}`:'—';
+  const sc = sig==='buy'?'var(--green)':sig==='sell'?'var(--red)':'var(--yellow)';
+  const rec = sig==='buy'?'🟢 Consider buying':sig==='sell'?'🔴 Consider selling':'🟡 Monitor closely';
+  document.getElementById('m-tbl').innerHTML = `
+    <tr><td>Current Price</td><td>${prc}</td></tr>
+    <tr><td>Day Change</td><td style="color:${cc}">${c>=0?'+':''}${c.toFixed(2)}%</td></tr>
+    <tr><td>Signal</td><td style="color:${sc}">${s.signal}</td></tr>
+    <tr><td>Confidence</td><td>${Math.round((s.confidence||.5)*100)}%</td></tr>
+    <tr><td>Model Accuracy</td><td>${s.trained?`${(s.display_accuracy*100).toFixed(1)}%`:'Not trained'}</td></tr>
+    <tr><td>Recommendation</td><td>${rec}</td></tr>`;
+  document.getElementById('overlay').classList.add('open');
+}
+function closeModal(e) {
+  if(e===null||e.target===document.getElementById('overlay'))
+    document.getElementById('overlay').classList.remove('open');
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal(null)});
+
+loadStocks();
+setInterval(loadStocks, 5*60*1000);
+</script>
+</body>
+</html>

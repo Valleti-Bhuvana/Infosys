@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>StockAI — Market Overview</title>
+<meta name="description" content="Complete market overview of all 10 tracked NSE stocks with AI signal breakdown."/>
+<link rel="stylesheet" href="styles.css"/>
+<!-- Lucide Icons -->
+<script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+<!-- Backend Loader Overlay -->
+<div id="backend-loader">
+  <canvas class="neural-canvas"></canvas>
+  <div class="loader-content">
+    <div class="neural-node">
+      <i data-lucide="cpu" style="width:40px;height:40px;color:#fff"></i>
+      <div class="node-pulse"></div>
+    </div>
+    <div class="loader-text">Neural Link Established</div>
+    <div class="loader-sub">Synchronizing with Backend...</div>
+  </div>
+</div>
+
+<div class="glow-bg">
+  <div class="glow-1"></div>
+  <div class="glow-2"></div>
+</div>
+
+<!-- ── Sidebar ── -->
+<aside class="sidebar">
+  <a href="index.html" class="logo">
+    <div class="logo-icon"><i data-lucide="trending-up"></i></div>
+    <span class="logo-text">StockAI</span>
+  </a>
+  <div class="nav-section">Evolution</div>
+  <a class="nav-item" href="index.html" id="nav-dashboard">
+    <i data-lucide="layout-dashboard" class="nav-icon"></i><span class="nav-label">Dashboard</span>
+  </a>
+  <a class="nav-item" href="market.html" id="nav-market">
+    <i data-lucide="globe" class="nav-icon"></i><span class="nav-label">Market Overview</span>
+  </a>
+  <a class="nav-item" href="analytics.html" id="nav-analytics">
+    <i data-lucide="bar-chart-3" class="nav-icon"></i><span class="nav-label">Analytics</span>
+  </a>
+  <div class="nav-section">Automation</div>
+  <a class="nav-item" href="alerts.html" id="nav-alerts">
+    <i data-lucide="bell" class="nav-icon"></i><span class="nav-label">Alerts</span>
+  </a>
+  <div class="nav-section">System</div>
+  <a class="nav-item" href="howitworks.html" id="nav-howitworks">
+    <i data-lucide="cpu" class="nav-icon"></i><span class="nav-label">How It Works</span>
+  </a>
+  <a class="nav-item" href="about.html" id="nav-about">
+    <i data-lucide="info" class="nav-icon"></i><span class="nav-label">About</span>
+  </a>
+  <div class="sidebar-footer">
+    <div class="status-pill">
+      <span class="status-dot"></span>
+      <span>LIVE ENGINE</span>
+    </div>
+    <div style="margin-top:12px; font-size: 11px; color: var(--muted);">Next Update: <span id="refresh-timer" style="color:var(--txt); font-weight:700;">5:00</span></div>
+    <div id="sb-time" style="margin-top:4px; font-family: monospace;"></div>
+  </div>
+</aside>
+
+<!-- ── Main Content ── -->
+<div class="main page">
+  <div class="page-header">
+    <div class="page-title">Market Overview</div>
+    <div class="page-sub">Snapshot of all 10 tracked stocks with AI signal breakdown</div>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="stats-bar" id="summary-bar">
+    <div class="stat"><div class="stat-num green" id="m-buy">—</div><div class="stat-lbl">Active Buy</div></div>
+    <div class="stat"><div class="stat-num red" id="m-sell">—</div><div class="stat-lbl">Active Sell</div></div>
+    <div class="stat"><div class="stat-num yellow" id="m-hold">—</div><div class="stat-lbl">Market Hold</div></div>
+    <div class="stat"><div class="stat-num purple" id="m-acc">—</div><div class="stat-lbl">AI Accuracy</div></div>
+  </div>
+
+  <!-- Market Table -->
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Company</th>
+          <th>Ticker</th>
+          <th style="text-align:right">Price (₹)</th>
+          <th style="text-align:right">Day Change</th>
+          <th style="text-align:center">Signal</th>
+          <th style="text-align:right">Confidence</th>
+          <th style="text-align:right">AI Accuracy</th>
+        </tr>
+      </thead>
+      <tbody id="market-tbody">
+        <tr><td colspan="7" style="text-align:center;padding:40px;color:var(--dim)">Loading market data...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="page-footer">Prices from Yahoo Finance · Prediction Engine: XGBoost · Refresh: <span id="last-refreshed">Auto</span></div>
+</div>
+
+<script src="shared.js"></script>
+<script>
+async function loadMarket() {
+  try {
+    const json = await fetchStocks();
+    const stocks = json.data || [];
+    renderSummary(stocks);
+    renderTable(stocks);
+  } catch {
+    document.getElementById('market-tbody').innerHTML =
+      '<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--red)">⚠️ Could not load data. Is the backend running?</td></tr>';
+  }
+}
+
+function renderSummary(stocks) {
+  const b = stocks.filter(s=>s.signal==='BUY').length;
+  const s = stocks.filter(s=>s.signal==='SELL').length;
+  const h = stocks.filter(s=>s.signal==='HOLD').length;
+  const trained = stocks.filter(s=>s.trained);
+  const acc = trained.length ? trained.reduce((sum,s)=>sum+s.display_accuracy,0)/trained.length : 0;
+  document.getElementById('m-buy').textContent = b;
+  document.getElementById('m-sell').textContent = s;
+  document.getElementById('m-hold').textContent = h;
+  document.getElementById('m-acc').textContent = acc ? `${(acc*100).toFixed(1)}%` : '—';
+}
+
+function renderTable(stocks) {
+  const tbody = document.getElementById('market-tbody');
+  tbody.innerHTML = stocks.map(s => {
+    const sig = (s.signal||'HOLD').toLowerCase();
+    const c = s.change_pct||0;
+    const cc = c>0?'var(--green)':c<0?'var(--red)':'var(--muted)';
+    const prc = s.price>0?`₹${s.price.toLocaleString('en-IN',{minimumFractionDigits:2})}`:'—';
+    const badge = `<span class="badge ${sig}" style="font-size:11px">${s.signal}</span>`;
+    const acc = s.trained?`${(s.display_accuracy*100).toFixed(1)}%`:'—';
+    return `<tr style="cursor:pointer" onclick="location.href='stock.html?ticker=${s.ticker}'">
+      <td class="bold">${s.name}</td>
+      <td style="color:var(--muted)">${s.ticker}</td>
+      <td class="r bold">${prc}</td>
+      <td class="r" style="color:${cc}">${c>=0?'+':''}${c.toFixed(2)}%</td>
+      <td class="c">${badge}</td>
+      <td class="r">${Math.round((s.confidence||.5)*100)}%</td>
+      <td class="r" style="color:var(--muted)">${acc}</td>
+    </tr>`;
+  }).join('');
+}
+
+loadMarket();
+setInterval(loadMarket, 5*60*1000);
+</script>
+</body>
+</html>

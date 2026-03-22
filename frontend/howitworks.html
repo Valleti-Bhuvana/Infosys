@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>StockAI — How It Works</title>
+<meta name="description" content="Learn how StockAI's AI pipeline works — from raw data to actionable Buy/Sell signals."/>
+<link rel="stylesheet" href="styles.css"/>
+<!-- Lucide Icons -->
+<script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+<!-- Backend Loader Overlay -->
+<div id="backend-loader">
+  <canvas class="neural-canvas"></canvas>
+  <div class="loader-content">
+    <div class="neural-node">
+      <i data-lucide="cpu" style="width:40px;height:40px;color:#fff"></i>
+      <div class="node-pulse"></div>
+    </div>
+    <div class="loader-text">Neural Link Established</div>
+    <div class="loader-sub">Synchronizing with Backend...</div>
+  </div>
+</div>
+
+<div class="glow-bg">
+  <div class="glow-1"></div>
+  <div class="glow-2"></div>
+</div>
+
+<!-- ── Sidebar ── -->
+<aside class="sidebar">
+  <a href="index.html" class="logo">
+    <div class="logo-icon"><i data-lucide="trending-up"></i></div>
+    <span class="logo-text">StockAI</span>
+  </a>
+  <div class="nav-section">Evolution</div>
+  <a class="nav-item" href="index.html" id="nav-dashboard">
+    <i data-lucide="layout-dashboard" class="nav-icon"></i><span class="nav-label">Dashboard</span>
+  </a>
+  <a class="nav-item" href="market.html" id="nav-market">
+    <i data-lucide="globe" class="nav-icon"></i><span class="nav-label">Market Overview</span>
+  </a>
+  <a class="nav-item" href="analytics.html" id="nav-analytics">
+    <i data-lucide="bar-chart-3" class="nav-icon"></i><span class="nav-label">Analytics</span>
+  </a>
+  <div class="nav-section">Automation</div>
+  <a class="nav-item" href="alerts.html" id="nav-alerts">
+    <i data-lucide="bell" class="nav-icon"></i><span class="nav-label">Alerts</span>
+  </a>
+  <div class="nav-section">System</div>
+  <a class="nav-item" href="howitworks.html" id="nav-howitworks">
+    <i data-lucide="cpu" class="nav-icon"></i><span class="nav-label">How It Works</span>
+  </a>
+  <a class="nav-item" href="about.html" id="nav-about">
+    <i data-lucide="info" class="nav-icon"></i><span class="nav-label">About</span>
+  </a>
+  <div class="sidebar-footer">
+    <div class="status-pill">
+      <span class="status-dot"></span>
+      <span>LIVE ENGINE</span>
+    </div>
+    <div style="margin-top:12px; font-size: 11px; color: var(--muted);">Next Update: <span id="refresh-timer" style="color:var(--txt); font-weight:700;">5:00</span></div>
+    <div id="sb-time" style="margin-top:4px; font-family: monospace;"></div>
+  </div>
+</aside>
+
+<!-- ── Main Content ── -->
+<div class="main page">
+  <div class="page-header">
+    <div class="page-title">System Architecture</div>
+    <div class="page-sub">Trace the sequence of our proprietary AI signal pipeline</div>
+  </div>
+
+  <!-- Pipeline hero -->
+  <div class="premium-card" style="margin-bottom:32px; padding:40px; text-align:center">
+    <h2 style="font-size:32px; font-weight:800; margin-bottom:12px">5-Stage Intelligence Cycle</h2>
+    <p style="color:var(--muted); max-width:800px; margin:0 auto; line-height:1.6">StockAI integrates high-frequency data ingestion with gradient-boosted decision trees to provide institutional-grade market directional bias. The engine executes background cycles every 15 minutes, ensuring real-time relevance.</p>
+  </div>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <h4>Data Ingestion</h4>
+        <p>The system synchronizes with global exchanges, fetching OHLCV candle data for the NIFTY-50 top 10 basket via the <code>yfinance</code> protocol. Active cycles repeat every 900 seconds.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <h4>Feature Synthesis</h4>
+        <p>Raw price data is transformed into a high-dimensional feature set: RSI-14, MA-20/50 Crossovers, Bollinger Volatility, and Price Momentum. Precision scaling ensures model stability.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <h4>XGBoost Inference</h4>
+        <p>The re-trained XGBoost ensemble processes the feature vector. Signals are authenticated only when probability thresholds exceed 0.60, reducing market noise and false breakouts.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <h4>Automated Dispatch</h4>
+        <p>Upon signal authentication, the SMTP alert system dispatches immediate notifications to subscribed end-points. Signals remain persistent until the next model re-calculation.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-body">
+        <h4>Cloud Perpetuity</h4>
+        <p>The environment is hosted on Render Global Cloud with persistent worker nodes. The "Live Engine" remains active independently of client session state.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Technical Indicators -->
+  <div style="margin-top:48px">
+    <h3 style="display:flex; align-items:center; gap:10px; margin-bottom:24px; font-size:20px"><i data-lucide="binary" style="color:var(--accent)"></i> Indicator Library</h3>
+    <div class="features-grid">
+      <div class="feat"><div class="feat-icon"><i data-lucide="activity"></i></div><h4>RSI (14)</h4><p>Determines trend exhaustion via relative strength convergence.</p></div>
+      <div class="feat"><div class="feat-icon"><i data-lucide="trending-up"></i></div><h4>MA Crossovers</h4><p>Tracks directional momentum via 20/50 moving average alpha.</p></div>
+      <div class="feat"><div class="feat-icon"><i data-lucide="maximize"></i></div><h4>Bollinger Bands</h4><p>Quantifies volatility expansion and mean reversion thresholds.</p></div>
+      <div class="feat"><div class="feat-icon"><i data-lucide="git-branch"></i></div><h4>MACD</h4><p>Reveals trend acceleration through exponential smoothing.</p></div>
+      <div class="feat"><div class="feat-icon"><i data-lucide="bar-chart"></i></div><h4>Volume Ratio</h4><p>Authenticates price movement via relative liquidity spikes.</p></div>
+      <div class="feat"><div class="feat-icon"><i data-lucide="zap"></i></div><h4>Momentum (5/10)</h4><p>Short-term oscillators detecting early trend rotations.</p></div>
+    </div>
+  </div>
+
+  <!-- Technology Stack -->
+  <div style="margin-top:48px">
+    <h3 style="display:flex; align-items:center; gap:10px; margin-bottom:24px; font-size:20px"><i data-lucide="layers" style="color:var(--secondary)"></i> System Stack</h3>
+    <div class="tech-grid">
+      <div class="tech"><div class="tech-icon"><i data-lucide="server"></i></div><div class="tech-name">FastAPI</div><div class="tech-desc">Core Gateway</div></div>
+      <div class="tech"><div class="tech-icon"><i data-lucide="cpu"></i></div><div class="tech-name">XGBoost</div><div class="tech-desc">Prediction Model</div></div>
+      <div class="tech"><div class="tech-icon"><i data-lucide="database"></i></div><div class="tech-name">yfinance</div><div class="tech-desc">Data Source</div></div>
+      <div class="tech"><div class="tech-icon"><i data-lucide="clock"></i></div><div class="tech-name">APScheduler</div><div class="tech-desc">Auto-Sync</div></div>
+      <div class="tech"><div class="tech-icon"><i data-lucide="mail"></i></div><div class="tech-name">SMTP</div><div class="tech-desc">Alert Engine</div></div>
+      <div class="tech"><div class="tech-icon"><i data-lucide="cloud"></i></div><div class="tech-name">Render</div><div class="tech-desc">Cloud Fabric</div></div>
+    </div>
+  </div>
+
+  <div class="page-footer">Full-stack environment strictly built for high-uptime AI operations</div>
+</div>
+
+<script src="shared.js"></script>
+</body>
+</html>
+
+<script src="shared.js"></script>
+</body>
+</html>
